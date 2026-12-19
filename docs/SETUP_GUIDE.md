@@ -81,6 +81,7 @@ Or run the individual checks by hand:
 fdesetup status                                              # FileVault
 defaults read /Library/Preferences/com.apple.loginwindow autoLoginUser   # Automatic login
 pmset -g                                                     # Power and sleep
+defaults -currentHost read com.apple.screensaver idleTime     # Screen saver (want 0)
 defaults read /Library/Preferences/com.apple.SoftwareUpdate  # Automatic updates
 nc -z -G 2 127.0.0.1 22   && echo "SSH on"                   # Remote Login
 nc -z -G 2 127.0.0.1 5900 && echo "Screen Sharing on"        # Screen Sharing
@@ -138,7 +139,7 @@ Verify:
 defaults -currentHost read com.apple.screensaver idleTime   # 0
 ```
 
-macOS picks up the change at its next idle check, up to 20 minutes later.
+No logout is needed: macOS uses the new value at its next idle check, which on the Mini took under 10 minutes. To be sure it took, check that the screen hasn't locked after a long idle stretch.
 
 ---
 
