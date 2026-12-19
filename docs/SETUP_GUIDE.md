@@ -81,6 +81,7 @@ Or run the individual checks by hand:
 fdesetup status                                              # FileVault
 defaults read /Library/Preferences/com.apple.loginwindow autoLoginUser   # Automatic login
 pmset -g                                                     # Power and sleep
+defaults -currentHost read com.apple.screensaver idleTime     # Screen saver (want 0)
 defaults read /Library/Preferences/com.apple.SoftwareUpdate  # Automatic updates
 nc -z -G 2 127.0.0.1 22   && echo "SSH on"                   # Remote Login
 nc -z -G 2 127.0.0.1 5900 && echo "Screen Sharing on"        # Screen Sharing
@@ -119,6 +120,26 @@ pmset -g | grep -E ' (sleep|displaysleep|disksleep|autorestart|womp|powernap) '
 You may see `sleep 0 (sleep prevented by …)`. That's fine; it lists apps that are also holding the Mac awake.
 
 > **Tip:** if you ever test `autorestart` by cutting power, leave it unplugged for at least 10 seconds before plugging it back in.
+
+### Screen saver
+
+`pmset` keeps the display on, but the screen saver has its own timer. By default macOS starts it after 20 minutes idle, and starting it locks the screen, so Screen Sharing opens on a password prompt. An app that holds the display awake (a video, some Electron apps) can hide this for days, until that app quits or updates itself.
+
+Turn the screen saver off for your user (no sudo, no reboot):
+
+```bash
+defaults -currentHost write com.apple.screensaver idleTime -int 0
+```
+
+Or in **System Settings → Lock Screen → Start Screen Saver when inactive → Never**.
+
+Verify:
+
+```bash
+defaults -currentHost read com.apple.screensaver idleTime   # 0
+```
+
+No logout is needed: macOS uses the new value at its next idle check, which on the Mini took under 10 minutes. To be sure it took, check that the screen hasn't locked after a long idle stretch.
 
 ---
 
@@ -591,6 +612,7 @@ Run each agent in its own tmux window or session so you can attach and check on 
 | `gh auth login` stuck at "Press Enter…" | Press Enter. It only polls for approval after that. |
 | Errors about a locked keychain over SSH | Prefer SSH-key-based git over HTTPS + Keychain. Automatic login normally unlocks the login keychain. |
 | Short name `<server>` doesn't resolve | Use the full MagicDNS name `<server>.<tailnet>.ts.net`, or check that Tailscale DNS is enabled on the client. |
+| Screen Sharing shows the lock screen after the Mac sat idle | The screen saver started and locked the screen. Set it to never start ([step 2](#screen-saver)). |
 | Mac doesn't come back after a power cut | Check `pmset -g` shows `autorestart 1`. Leave it unplugged 10+ seconds when testing. |
 | Physical monitor blank after display changes | Turn off any virtual display or mirroring over SSH ([step 14](#14-headless-display-size)), or replug the monitor. |
 
@@ -613,7 +635,7 @@ This setup prioritizes availability. Be honest with yourself about what you're a
 | Choice | Risk | Mitigation |
 |---|---|---|
 | FileVault off | Someone who steals the Mac can read the disk | Keep it somewhere physically secure; keep secrets in a password manager, not plain files |
-| Automatic login | Anyone at the keyboard is logged in as you | Same as above; optionally require a password after the screen saver starts |
+| Automatic login and no screen saver | Anyone at the keyboard is logged in as you, and the screen never locks itself | Same as above; lock it yourself with Control-Command-Q when you need to |
 | Passphrase-free git key | Anything running as your user can push to your repos | Dedicated key per machine; revoke it alone if needed; consider fine-grained tokens or deploy keys for agents |
 | Agents with broad access | An agent mistake can affect your account | Run agents with the narrowest permissions your tools allow; review before pushing to important branches |
 
@@ -631,6 +653,7 @@ Always:
 | To undo | Do this |
 |---|---|
 | Power settings | `sudo pmset -a sleep 1 displaysleep 10 disksleep 10 autorestart 0 powernap 1` (or your preferred values) |
+| Screen saver | `defaults -currentHost delete com.apple.screensaver idleTime` (back to the 20-minute default) |
 | FileVault / automatic login | Turn automatic login off in Users & Groups, then turn FileVault on in Privacy & Security |
 | Automatic updates | Turn the options back on in Software Update |
 | SSH hardening | `sudo rm /etc/ssh/sshd_config.d/050-hardening.conf` |

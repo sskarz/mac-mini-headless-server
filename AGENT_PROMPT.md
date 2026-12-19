@@ -58,6 +58,7 @@ Run read-only checks and give me a short status table (✅ / ❌ / ⚠️) cover
 - FileVault (`fdesetup status`) and automatic login
   (`defaults read /Library/Preferences/com.apple.loginwindow autoLoginUser`)
 - Power settings (`pmset -g`): sleep, displaysleep, disksleep, autorestart, womp, powernap
+- Screen saver idle time (`defaults -currentHost read com.apple.screensaver idleTime`, want 0)
 - Automatic update settings (`defaults read /Library/Preferences/com.apple.SoftwareUpdate`)
 - Whether SSH (port 22) and Screen Sharing (port 5900) are listening (`nc -z -G 2 127.0.0.1 <port>`)
 - Tailscale: installed variant (Standalone vs Mac App Store vs open-source tailscaled), status,
@@ -73,6 +74,8 @@ If scripts/audit.sh exists, run it. Then tell me what needs to change, in order.
 
 1. Power: `sudo pmset -a sleep 0 displaysleep 0 disksleep 0 autorestart 1 womp 1 powernap 0`
    (I run it; you verify).
+   Screen saver: `defaults -currentHost write com.apple.screensaver idleTime -int 0` (no sudo, so
+   you can run it). Without this the screen saver starts after 20 idle minutes and locks the screen.
 2. Install anything missing: Command Line Tools, Homebrew, tmux.
 3. Write ~/.tmux.conf (mouse on, 100k scrollback, login shell per pane, windows numbered from 1).
    Test that it loads without errors in a throwaway tmux server.

@@ -46,6 +46,10 @@ check_pm autorestart  1 "Restart after power loss"
 check_pm womp         1 "Wake for network"
 check_pm powernap     0 "Power Nap off"
 
+ss=$(defaults -currentHost read com.apple.screensaver idleTime 2>/dev/null)
+if [ "$ss" = "0" ]; then row "$PASS" "Screen saver never starts" "idleTime 0"
+else row "$FAIL" "Screen saver never starts" "${ss:-not set (20 min default)}, want 0 (it locks the screen)"; fi
+
 su=/Library/Preferences/com.apple.SoftwareUpdate
 check_upd() { # key description
   local v; v=$(defaults read "$su" "$1" 2>/dev/null)
