@@ -24,6 +24,7 @@ Use this as a summary. Each item is explained in the [setup guide](docs/SETUP_GU
 - [ ] Never sleeps: `sleep 0`, `displaysleep 0`, `disksleep 0`
 - [ ] Restarts after power loss: `autorestart 1`
 - [ ] Power Nap off
+- [ ] Screen saver never starts, so the screen never locks itself
 - [ ] Automatic macOS update *installs* off
 
 **Remote access**
